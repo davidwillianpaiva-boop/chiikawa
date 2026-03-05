@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>CHIIKAWA | Official Fanclub</title>
+  
+  <link href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,400;0,500;0,700;1,400&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    :root {
+      --primary: #FFB5C6; --secondary: #A2D2FF; --text-dark: #5A5A5A; --text-light: #8E8E8E;
+      --bg-app: #F8F9FA; --white: #FFFFFF; --radius: 16px; --shadow-soft: 0 4px 20px rgba(0, 0, 0, 0.05);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; outline: none; }
+    body { background-color: #E5E5E5; color: var(--text-dark); font-family: 'Jost', sans-serif; display: flex; justify-content: center; font-weight: 500; }
+
+    h1, h2, h3, h4, .font-head { font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--primary); }
+    .text-blue { color: var(--secondary); }
+    .jp-text, .jp-sub { font-family: 'Noto Sans JP', sans-serif; }
+
+    .app-container { width: 100%; max-width: 450px; min-height: 100vh; background-color: var(--bg-app); position: relative; padding-bottom: 90px; overflow-x: hidden; box-shadow: var(--shadow-soft); }
+
+    .header { background: var(--white); padding: 15px 20px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.03); display: flex; justify-content: space-between; align-items: center; }
+    .logo { font-weight: 800; font-size: 1.5rem; font-style: italic; letter-spacing: -0.5px; color: var(--secondary); }
+    .logo span { color: var(--primary); }
+    .fc-badge { background: var(--primary); color: var(--white); font-size: 0.6rem; font-weight: 700; padding: 4px 10px; border-radius: 20px; letter-spacing: 1px; }
+    
+    .container { padding: 0 20px; }
+    .view-section { display: none; padding-top: 25px; animation: fadeIn 0.4s ease; }
+    .view-section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .section-title { font-size: 1.5rem; margin-bottom: 20px; display: flex; flex-direction: column; line-height: 1.2; }
+    .section-title .jp-sub { font-size: 0.75rem; color: var(--secondary); font-weight: 700; letter-spacing: 1px; margin-bottom: 4px; }
+
+    .hero { position: relative; height: 220px; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-soft); margin-bottom: 30px; background: var(--text-dark); display: flex; align-items: flex-end; }
+    .hero-media { width: 100%; height: 100%; object-fit: cover; position: absolute; top:0; left:0; z-index: 1; pointer-events: none;}
+    .hero-content { position: relative; z-index: 2; width: 100%; padding: 25px; background: linear-gradient(to top, rgba(0,0,0, 0.7), transparent); color: var(--white); }
+    .hero-content h1, .hero-content p { color: var(--white); text-shadow: 0 2px 4px rgba(0,0,0,0.3); }
+    .tag { background: var(--white); color: var(--secondary); font-weight: 800; font-size: 0.65rem; padding: 5px 12px; border-radius: 20px; display: inline-block; margin-bottom: 10px; letter-spacing: 1px; }
+
+    .news-card { background: var(--white); border-radius: var(--radius); padding: 15px; margin-bottom: 15px; display: flex; gap: 15px; align-items: center; box-shadow: var(--shadow-soft); }
+    .news-date { min-width: 55px; text-align: center; }
+    .news-date b { display: block; font-size: 1.3rem; color: var(--secondary); font-weight: 800; }
+    .news-date span { font-size: 0.7rem; font-weight: 700; color: var(--primary); }
+    .news-title { font-size: 0.95rem; font-weight: 600; line-height: 1.4; color: var(--text-dark); }
+    .news-tag { font-size: 0.65rem; font-weight: 700; color: var(--text-light); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; display: block; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+    
+    .cd-card { text-align: center; cursor: pointer; color: var(--text-dark); }
+    .cd-cover-wrap { border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-soft); background: var(--white); margin-bottom: 12px; }
+    .cd-cover-wrap img { width: 100%; aspect-ratio: 1/1; object-fit: cover; display: block; }
+    .cd-title { font-weight: 700; font-size: 0.9rem; line-height: 1.3; margin-top: 5px; }
+
+    .member-card { background: var(--white); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-soft); cursor: pointer; text-align: center; padding-bottom: 12px; transition: transform 0.2s; }
+    .member-card:active { transform: scale(0.95); }
+    .member-card img { width: 100%; aspect-ratio: 1/1; object-fit: cover; border-bottom: 3px solid var(--secondary); }
+    .member-name { font-weight: 800; font-size: 0.9rem; margin-top: 10px; text-transform: uppercase; color: var(--text-dark); }
+    
+    /* MODAL DE PERFIL OFICIAL */
+    .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255, 0.8); backdrop-filter: blur(8px); z-index: 2000; display: none; justify-content: center; align-items: flex-end; }
+    .modal-overlay.active { display: flex; animation: fadeModal 0.3s forwards; }
+    .modal-content { background: var(--bg-app); width: 100%; max-width: 450px; max-height: 92vh; border-radius: 25px 25px 0 0; overflow-y: auto; position: relative; box-shadow: 0 -5px 30px rgba(0,0,0,0.1); animation: slideUp 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    .close-btn { position: absolute; top: 15px; right: 15px; background: rgba(255,255,255,0.7); color: var(--text-dark); border: none; width: 36px; height: 36px; border-radius: 50%; z-index: 10; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; backdrop-filter: blur(5px); }
+    .modal-header-img { width: 100%; height: 280px; object-fit: cover; display: block; }
+
+    .bottom-nav { position: absolute; bottom: 0; left: 0; width: 100%; height: 70px; background: var(--white); display: flex; z-index: 1000; box-shadow: 0 -2px 10px rgba(0,0,0,0.03); }
+    .nav-item { flex: 1; background: none; border: none; color: var(--text-light); font-size: 0.65rem; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 700; cursor: pointer; font-family: inherit; text-transform: uppercase; }
+    .nav-item.active { color: var(--primary); }
+    .nav-item i { font-size: 1.4rem; margin-bottom: 6px; color: #ccc; transition: 0.2s; }
+    .nav-item.active i { color: var(--primary); transform: translateY(-2px); filter: drop-shadow(0 2px 4px rgba(255, 181, 198, 0.4)); }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <div class="header">
+    <div class="logo">CHIIKAWA<span>.</span></div>
+    <div class="fc-badge">OFFICIAL</div>
+  </div>
+  
+  <div id="view-home" class="view-section active container">
+    <div class="hero" id="hero-container"></div>
+    <h3 class="section-title"><span class="jp-sub">ニュース</span>LATEST NEWS</h3>
+    <div id="news-list"></div>
+  </div>
+
+  <div id="view-disco" class="view-section container">
+    <h3 class="section-title text-blue"><span class="jp-sub">ディスコグラフィ</span>DISCOGRAPHY</h3>
+    <div id="disco-grid" class="grid-2"></div>
+  </div>
+
+  <div id="view-members" class="view-section container">
+    <h3 class="section-title"><span class="jp-sub">メンバー</span>MEMBERS</h3>
+    <div id="members-grid" class="grid-3"></div>
+  </div>
+
+  <div id="member-modal" class="modal-overlay" onclick="if(event.target==this)closeModal('member-modal')">
+    <div class="modal-content">
+      <button class="close-btn" onclick="closeModal('member-modal')">×</button>
+      <img id="m-cover" class="modal-header-img" src="">
+      <div style="padding: 25px 20px;">
+        <h2 id="m-name" class="font-head text-blue" style="font-size: 2rem; margin-bottom: 5px;"></h2>
+        <p id="m-team" style="font-weight:700; font-size:0.8rem; color:var(--white); background:var(--primary); display:inline-block; padding:4px 10px; border-radius:20px; margin-bottom:20px; letter-spacing: 0.5px;"></p>
+        <div style="background:var(--white); padding:15px; border-radius:12px; box-shadow: var(--shadow-soft);">
+            <h4 style="color:var(--secondary); font-size:0.8rem; margin-bottom:10px;"><i class="fas fa-book-open"></i> PERFIL / BIOGRAFIA</h4>
+            <p id="m-bio" style="font-size:0.95rem; line-height:1.7; color: var(--text-dark); white-space: pre-wrap;"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="nav-item active" onclick="switchView('view-home', this)"><i class="fas fa-home"></i>Top</button>
+    <button class="nav-item" onclick="switchView('view-disco', this)"><i class="fas fa-compact-disc"></i>Release</button>
+    <button class="nav-item" onclick="switchView('view-members', this)"><i class="fas fa-user"></i>Profile</button>
+  </div>
+</div>
+
+<script>
+  const SUPABASE_URL = "https://gbvlwjzxdlfjeimbfrfy.supabase.co";
+  const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdidmx3anp4ZGxmamVpbWJmcmZ5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI3MTUzNTcsImV4cCI6MjA4ODI5MTM1N30.YVplhzMUNSBujtPi8hCMXee71alGxXU3uJ9Q8HFg8Lk";
+  const _sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  let dbHero = { type: "image", url: "https://via.placeholder.com/600x400/A2D2FF/FFFFFF?text=CHIIKAWA", title: "CHIIKAWA", sub: "OFFICIAL APP", sort_news: 'date_desc', sort_discos: 'id_desc', sort_membros: 'name_asc' };
+  let dbNoticias = []; let dbDiscos = []; let dbMembros = [];
+  
+  function resolveImage(f) {
+    if(!f) return "https://placehold.co/300?text=IMG";
+    return (typeof f === "string" ? f : f.publicUrl).replace(/[\[\]"]/g, "");
+  }
+
+  async function loadData() {
+    try {
+      const [resHero, resNews, resDiscos, resMembros] = await Promise.all([
+        _sb.from('ConfigHero').select('*').eq('id', 1).maybeSingle(),
+        _sb.from('Noticias').select('*'),
+        _sb.from('Discografia').select('*'),
+        _sb.from('Membros').select('*')
+      ]);
+
+      if(resHero && resHero.data) { dbHero = { ...dbHero, ...resHero.data }; }
+
+      // ORDENAÇÃO BLINDADA CONTRA NULOS
+      dbNoticias = (resNews.data || []).sort((a,b) => {
+          return dbHero.sort_news === 'date_asc' ? new Date(a.created_at) - new Date(b.created_at) : new Date(b.created_at) - new Date(a.created_at);
+      });
+      
+      dbDiscos = (resDiscos.data || []).sort((a,b) => {
+          if(dbHero.sort_discos === 'name_asc') return (a.Titulo || '').localeCompare(b.Titulo || '');
+          return b.id - a.id; 
+      });
+
+      dbMembros = (resMembros.data || []).sort((a,b) => {
+          if(dbHero.sort_membros === 'id_desc') return b.id - a.id;
+          return (a.Nome || '').localeCompare(b.Nome || ''); 
+      });
+
+      renderApp();
+    } catch(e) { console.error("ERRO:", e); }
+  }
+
+  function switchView(id, el) {
+    document.querySelectorAll(".view-section").forEach(v => v.classList.remove("active"));
+    document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+    document.getElementById(id).classList.add("active"); el.classList.add("active"); window.scrollTo(0,0);
+  }
+
+  function renderApp() {
+    // Hero
+    const hc = document.getElementById("hero-container");
+    let mediaUrl = dbHero.url || '';
+    let mediaHTML = dbHero.type === "video" ? `<video class="hero-media" src="${mediaUrl}" autoplay muted loop playsinline></video>` : 
+                    (dbHero.type === "youtube" ? `<iframe class="hero-media" src="${mediaUrl.replace("watch?v=", "embed/")}?autoplay=1&mute=1&controls=0&loop=1&playlist=${mediaUrl.split('/').pop()}" frameborder="0" allow="autoplay; fullscreen" style="pointer-events: none;"></iframe>` : `<img src="${mediaUrl}" class="hero-media" alt="Hero">`);
+    hc.innerHTML = `${mediaHTML}<div class="hero-content"><span class="tag">NEW RELEASE</span><h1 class="font-head" style="font-size:1.8rem; margin-bottom:4px; color:var(--white);">${dbHero.title || 'CHIIKAWA'}</h1><p style="font-size:0.85rem; font-weight:700; color:rgba(255,255,255,0.9);">${dbHero.sub || ''}</p></div>`;
+
+    // Grids
+    document.getElementById("news-list").innerHTML = dbNoticias.map(n => `<div class="news-card"><div class="news-date"><span class="news-tag">${n.Categoria || 'INFO'}</span><b>${(n.Data||'00/00').split('/')[0]}</b></div><div><div class="news-title">${n.Titulo || ''}</div></div></div>`).join('');
+    
+    document.getElementById("disco-grid").innerHTML = dbDiscos.map(d => `<div class="cd-card"><div class="cd-cover-wrap"><img src="${resolveImage(d.Capa)}"></div><div class="cd-title">${d.Titulo}</div><div class="cd-type">${d.Tipo}</div></div>`).join('');
+    
+    // CHAMADA BLINDADA: Passando o índice em vez do JSON inteiro
+    document.getElementById("members-grid").innerHTML = dbMembros.map((m, index) => `<div class="member-card" onclick="openMemberModal(${index})"><img src="${resolveImage(m.Foto)}"><div class="member-name">${m.Nome}</div></div>`).join('');
+  }
+
+  // LENDO PELO ÍNDICE
+  function openMemberModal(idx) {
+    const m = dbMembros[idx];
+    if(!m) return;
+    document.getElementById("m-cover").src = resolveImage(m.Foto);
+    document.getElementById("m-name").innerText = m.Nome || 'Membro';
+    document.getElementById("m-team").innerText = m.Time || 'Membro Oficial';
+    document.getElementById("m-bio").innerText = m.Bio || 'Nenhuma biografia registrada ainda.';
+    document.getElementById("member-modal").classList.add("active");
+  }
+
+  function closeModal(id) { document.getElementById(id).classList.remove("active"); }
+
+  window.onload = loadData;
+</script>
+</body>
+</html>
