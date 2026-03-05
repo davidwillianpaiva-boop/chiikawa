@@ -62,12 +62,21 @@
     .member-card img { width: 100%; aspect-ratio: 1/1; object-fit: cover; border-bottom: 3px solid var(--secondary); }
     .member-name { font-weight: 800; font-size: 0.9rem; margin-top: 10px; text-transform: uppercase; color: var(--text-dark); }
     
-    /* MODAL DE PERFIL OFICIAL */
+    /* MODAIS */
     .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255, 0.8); backdrop-filter: blur(8px); z-index: 2000; display: none; justify-content: center; align-items: flex-end; }
     .modal-overlay.active { display: flex; animation: fadeModal 0.3s forwards; }
     .modal-content { background: var(--bg-app); width: 100%; max-width: 450px; max-height: 92vh; border-radius: 25px 25px 0 0; overflow-y: auto; position: relative; box-shadow: 0 -5px 30px rgba(0,0,0,0.1); animation: slideUp 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
     .close-btn { position: absolute; top: 15px; right: 15px; background: rgba(255,255,255,0.7); color: var(--text-dark); border: none; width: 36px; height: 36px; border-radius: 50%; z-index: 10; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; backdrop-filter: blur(5px); }
     .modal-header-img { width: 100%; height: 280px; object-fit: cover; display: block; }
+
+    /* Tabs Internas */
+    .tabs { display: flex; background: var(--white); position: sticky; top: 0; z-index: 5; box-shadow: 0 2px 10px rgba(0,0,0,0.03); }
+    .tab-btn { flex: 1; padding: 15px; border: none; background: none; font-weight: 700; font-size: 0.85rem; color: var(--text-light); cursor: pointer; text-transform: uppercase; font-family: inherit; letter-spacing: 0.5px; position: relative; }
+    .tab-btn::after { content: ''; position: absolute; bottom: 0; left: 50%; width: 0; height: 3px; background: var(--secondary); transition: 0.3s; transform: translateX(-50%); border-radius: 3px; }
+    .tab-btn.active { color: var(--secondary); }
+    .tab-btn.active::after { width: 50%; }
+    .tab-pane { display: none; padding: 25px 20px; }
+    .tab-pane.active { display: block; }
 
     .bottom-nav { position: absolute; bottom: 0; left: 0; width: 100%; height: 70px; background: var(--white); display: flex; z-index: 1000; box-shadow: 0 -2px 10px rgba(0,0,0,0.03); }
     .nav-item { flex: 1; background: none; border: none; color: var(--text-light); font-size: 0.65rem; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 700; cursor: pointer; font-family: inherit; text-transform: uppercase; }
@@ -87,121 +96,4 @@
   <div id="view-home" class="view-section active container">
     <div class="hero" id="hero-container"></div>
     <h3 class="section-title"><span class="jp-sub">ニュース</span>LATEST NEWS</h3>
-    <div id="news-list"></div>
-  </div>
-
-  <div id="view-disco" class="view-section container">
-    <h3 class="section-title text-blue"><span class="jp-sub">ディスコグラフィ</span>DISCOGRAPHY</h3>
-    <div id="disco-grid" class="grid-2"></div>
-  </div>
-
-  <div id="view-members" class="view-section container">
-    <h3 class="section-title"><span class="jp-sub">メンバー</span>MEMBERS</h3>
-    <div id="members-grid" class="grid-3"></div>
-  </div>
-
-  <div id="member-modal" class="modal-overlay" onclick="if(event.target==this)closeModal('member-modal')">
-    <div class="modal-content">
-      <button class="close-btn" onclick="closeModal('member-modal')">×</button>
-      <img id="m-cover" class="modal-header-img" src="">
-      <div style="padding: 25px 20px;">
-        <h2 id="m-name" class="font-head text-blue" style="font-size: 2rem; margin-bottom: 5px;"></h2>
-        <p id="m-team" style="font-weight:700; font-size:0.8rem; color:var(--white); background:var(--primary); display:inline-block; padding:4px 10px; border-radius:20px; margin-bottom:20px; letter-spacing: 0.5px;"></p>
-        <div style="background:var(--white); padding:15px; border-radius:12px; box-shadow: var(--shadow-soft);">
-            <h4 style="color:var(--secondary); font-size:0.8rem; margin-bottom:10px;"><i class="fas fa-book-open"></i> PERFIL / BIOGRAFIA</h4>
-            <p id="m-bio" style="font-size:0.95rem; line-height:1.7; color: var(--text-dark); white-space: pre-wrap;"></p>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="bottom-nav">
-    <button class="nav-item active" onclick="switchView('view-home', this)"><i class="fas fa-home"></i>Top</button>
-    <button class="nav-item" onclick="switchView('view-disco', this)"><i class="fas fa-compact-disc"></i>Release</button>
-    <button class="nav-item" onclick="switchView('view-members', this)"><i class="fas fa-user"></i>Profile</button>
-  </div>
-</div>
-
-<script>
-  const SUPABASE_URL = "https://gbvlwjzxdlfjeimbfrfy.supabase.co";
-  const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdidmx3anp4ZGxmamVpbWJmcmZ5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI3MTUzNTcsImV4cCI6MjA4ODI5MTM1N30.YVplhzMUNSBujtPi8hCMXee71alGxXU3uJ9Q8HFg8Lk";
-  const _sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-  let dbHero = { type: "image", url: "https://via.placeholder.com/600x400/A2D2FF/FFFFFF?text=CHIIKAWA", title: "CHIIKAWA", sub: "OFFICIAL APP", sort_news: 'date_desc', sort_discos: 'id_desc', sort_membros: 'name_asc' };
-  let dbNoticias = []; let dbDiscos = []; let dbMembros = [];
-  
-  function resolveImage(f) {
-    if(!f) return "https://placehold.co/300?text=IMG";
-    return (typeof f === "string" ? f : f.publicUrl).replace(/[\[\]"]/g, "");
-  }
-
-  async function loadData() {
-    try {
-      const [resHero, resNews, resDiscos, resMembros] = await Promise.all([
-        _sb.from('ConfigHero').select('*').eq('id', 1).maybeSingle(),
-        _sb.from('Noticias').select('*'),
-        _sb.from('Discografia').select('*'),
-        _sb.from('Membros').select('*')
-      ]);
-
-      if(resHero && resHero.data) { dbHero = { ...dbHero, ...resHero.data }; }
-
-      // ORDENAÇÃO BLINDADA CONTRA NULOS
-      dbNoticias = (resNews.data || []).sort((a,b) => {
-          return dbHero.sort_news === 'date_asc' ? new Date(a.created_at) - new Date(b.created_at) : new Date(b.created_at) - new Date(a.created_at);
-      });
-      
-      dbDiscos = (resDiscos.data || []).sort((a,b) => {
-          if(dbHero.sort_discos === 'name_asc') return (a.Titulo || '').localeCompare(b.Titulo || '');
-          return b.id - a.id; 
-      });
-
-      dbMembros = (resMembros.data || []).sort((a,b) => {
-          if(dbHero.sort_membros === 'id_desc') return b.id - a.id;
-          return (a.Nome || '').localeCompare(b.Nome || ''); 
-      });
-
-      renderApp();
-    } catch(e) { console.error("ERRO:", e); }
-  }
-
-  function switchView(id, el) {
-    document.querySelectorAll(".view-section").forEach(v => v.classList.remove("active"));
-    document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
-    document.getElementById(id).classList.add("active"); el.classList.add("active"); window.scrollTo(0,0);
-  }
-
-  function renderApp() {
-    // Hero
-    const hc = document.getElementById("hero-container");
-    let mediaUrl = dbHero.url || '';
-    let mediaHTML = dbHero.type === "video" ? `<video class="hero-media" src="${mediaUrl}" autoplay muted loop playsinline></video>` : 
-                    (dbHero.type === "youtube" ? `<iframe class="hero-media" src="${mediaUrl.replace("watch?v=", "embed/")}?autoplay=1&mute=1&controls=0&loop=1&playlist=${mediaUrl.split('/').pop()}" frameborder="0" allow="autoplay; fullscreen" style="pointer-events: none;"></iframe>` : `<img src="${mediaUrl}" class="hero-media" alt="Hero">`);
-    hc.innerHTML = `${mediaHTML}<div class="hero-content"><span class="tag">NEW RELEASE</span><h1 class="font-head" style="font-size:1.8rem; margin-bottom:4px; color:var(--white);">${dbHero.title || 'CHIIKAWA'}</h1><p style="font-size:0.85rem; font-weight:700; color:rgba(255,255,255,0.9);">${dbHero.sub || ''}</p></div>`;
-
-    // Grids
-    document.getElementById("news-list").innerHTML = dbNoticias.map(n => `<div class="news-card"><div class="news-date"><span class="news-tag">${n.Categoria || 'INFO'}</span><b>${(n.Data||'00/00').split('/')[0]}</b></div><div><div class="news-title">${n.Titulo || ''}</div></div></div>`).join('');
-    
-    document.getElementById("disco-grid").innerHTML = dbDiscos.map(d => `<div class="cd-card"><div class="cd-cover-wrap"><img src="${resolveImage(d.Capa)}"></div><div class="cd-title">${d.Titulo}</div><div class="cd-type">${d.Tipo}</div></div>`).join('');
-    
-    // CHAMADA BLINDADA: Passando o índice em vez do JSON inteiro
-    document.getElementById("members-grid").innerHTML = dbMembros.map((m, index) => `<div class="member-card" onclick="openMemberModal(${index})"><img src="${resolveImage(m.Foto)}"><div class="member-name">${m.Nome}</div></div>`).join('');
-  }
-
-  // LENDO PELO ÍNDICE
-  function openMemberModal(idx) {
-    const m = dbMembros[idx];
-    if(!m) return;
-    document.getElementById("m-cover").src = resolveImage(m.Foto);
-    document.getElementById("m-name").innerText = m.Nome || 'Membro';
-    document.getElementById("m-team").innerText = m.Time || 'Membro Oficial';
-    document.getElementById("m-bio").innerText = m.Bio || 'Nenhuma biografia registrada ainda.';
-    document.getElementById("member-modal").classList.add("active");
-  }
-
-  function closeModal(id) { document.getElementById(id).classList.remove("active"); }
-
-  window.onload = loadData;
-</script>
-</body>
-</html>
+    <div id="
